@@ -1,0 +1,8 @@
+node_modules/
+dist/
+release/
+*.zip
+tsconfig.json
+*.log
+.DS_Store
+Thumbs.db
