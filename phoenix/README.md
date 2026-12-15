@@ -14,7 +14,12 @@ The banner stack uses Sunbird's **floating panels**, which were added to Sunbird
 | Default (no features) | Sunbird 0.8.4 (the current release) and later | Discord's own notification banner, with the author's avatar |
 | `--features panel` | A Sunbird with floating panels (newer than 0.8.4) | The banner stack described below, with Discord's notification as an option |
 
-**Prebuilt:** [`out/ping-banners-panel.wasm`](out/ping-banners-panel.wasm) is the `panel` build (SHA-256 `4ea32fb86672f335ee854a736aedbadac584b39ec522a068cc9e35f924c56ca4`), packed with Sunbird's `plugin-pack` from its main branch. It **does not install on Sunbird 0.8.4**. For 0.8.4, build the default version as described in [Building](#building).
+**Prebuilt:**
+
+- [`out/ping-banners.wasm`](out/ping-banners.wasm) is the default build, for **Sunbird 0.8.4**. It was packed with 0.8.4's own `plugin-pack`. SHA-256 `70b0afd75c07f58afb876efbc8a86369c278d8688db0c83f19244441acffe527`.
+- [`out/ping-banners-panel.wasm`](out/ping-banners-panel.wasm) is the `panel` build, packed with `plugin-pack` from Sunbird's main branch. It **does not install on Sunbird 0.8.4**. SHA-256 `4ea32fb86672f335ee854a736aedbadac584b39ec522a068cc9e35f924c56ca4`.
+
+Install either from **Settings → Sunbird → Install plugin**.
 
 ## What it does
 
@@ -89,8 +94,7 @@ rustc --edition 2024 --test phoenix/ping-banners/src/logic.rs -o /tmp/logic_test
 - Done: a full port of the Vencord plugin's behaviour. 15 unit tests pass for the logic: classification order, mute expiry, markup rendering, previews, sanitizing, URLs and settings clamping.
 - Done: the glue type-checks with no warnings against bindings that `wit-bindgen 0.64` generates from Sunbird's `wit/` (the version `sunbird-sdk` uses). Clippy runs clean of errors with the pedantic and nursery lints.
 - Done: the `panel` build was packed with Sunbird's own `#[sunbird_sdk::plugin]` macro and `plugin-pack` from Sunbird's main branch (after 0.8.4). Its component imports only the base interfaces plus `gateway` and `stores`. Sunbird 0.8.4 refuses it, because 0.8.4 has no floating panels.
-- Done: the default build type-checks with no warnings against bindings generated from Sunbird 0.8.4's `wit/`, and the `panel` build against main's.
-- **Not done:** packing the default build with Sunbird 0.8.4's `plugin-pack`.
+- Done: the default build type-checks with no warnings against bindings generated from Sunbird 0.8.4's `wit/`, and the `panel` build against main's. The default build is packed with Sunbird 0.8.4's own `plugin-pack`.
 - **Not done:** running Sunbird's plugin harness and testing in a live Phoenix client. Things to check on first run:
   - the floating panel sits at the top right;
   - **Jump** opens the message;
