@@ -5,6 +5,10 @@
 //! at the top right of Discord's window for DMs and pings, naming the server
 //! and channel each came from, with Jump and Dismiss. On phones, or with the
 //! Discord notification style, it uses Discord's own notification banner.
+//!
+//! The stack needs Sunbird's floating panels, which came after Sunbird 0.8.4:
+//! build with the `panel` feature for a Sunbird that has them. Without it the
+//! plugin loads on 0.8.4 and shows every ping as Discord's own notification.
 
 mod logic;
 
@@ -66,12 +70,9 @@ use sunbird::plugin::{
       Button,
       ButtonStyle,
       Component,
-      FloatingPanel,
       Image,
       Mounted,
       Node,
-      PanelHeight,
-      PanelWidth,
       PictureShape,
       Progress,
       Space,
@@ -80,11 +81,17 @@ use sunbird::plugin::{
       TextStyle,
       current_place,
       notify_picture,
-      open_floating_panel,
       open_url,
    },
 };
 use sunbird_sdk::Event as GatewayEvent;
+#[cfg(feature = "panel")]
+use sunbird::plugin::ui::{
+   FloatingPanel,
+   PanelHeight,
+   PanelWidth,
+   open_floating_panel,
+};
 
 const DURATION: &str = "duration";
 const MAX_BANNERS: &str = "maxBanners";
@@ -111,8 +118,10 @@ const JUMP: u32 = 1;
 const DISMISS: u32 = 2;
 
 const TICK_MS: u32 = 250;
+#[cfg(feature = "panel")]
 const PANEL_WIDTH: f32 = 360.0;
 /// Past any window's width, which the host holds to the right edge.
+#[cfg(feature = "panel")]
 const FAR_RIGHT: f32 = 100_000.0;
 /// Channel mentions looked up per message, each one query.
 const MAX_CHANNEL_NAMES: usize = 5;
@@ -272,26 +281,31 @@ fn specs() -> Vec<Spec> {
       }
    };
    let switch = |default: bool| SettingKind::Switch(SwitchSpec { default, holds: None });
-   vec![
-      spec(
-         STYLE,
-         "Style",
-         "A stack of banners at the top right of Discord (Desktop), or Discord's own \
-          notification banner (also on phones)",
-         SettingKind::Select(SettingSelect {
-            options: vec![
-               SettingChoice {
-                  value: STYLE_STACK.to_owned(),
-                  label: "Banner stack".to_owned(),
-               },
-               SettingChoice {
-                  value: STYLE_NATIVE.to_owned(),
-                  label: "Discord notification".to_owned(),
-               },
-            ],
-            default: STYLE_STACK.to_owned(),
-         }),
-      ),
+   let mut specs = Vec::new();
+   if cfg!(feature = "panel") {
+      specs.push(
+         spec(
+            STYLE,
+            "Style",
+            "A stack of banners at the top right of Discord (Desktop), or Discord's own \
+             notification banner (also on phones)",
+            SettingKind::Select(SettingSelect {
+               options: vec![
+                  SettingChoice {
+                     value: STYLE_STACK.to_owned(),
+                     label: "Banner stack".to_owned(),
+                  },
+                  SettingChoice {
+                     value: STYLE_NATIVE.to_owned(),
+                     label: "Discord notification".to_owned(),
+                  },
+               ],
+               default: STYLE_STACK.to_owned(),
+            }),
+         ),
+      );
+   }
+   specs.extend([
       spec(
          DURATION,
          "Duration",
@@ -342,7 +356,8 @@ fn specs() -> Vec<Spec> {
          "Shows a sample banner. Press again to cycle through Mention, DM, Role and @here",
          SettingKind::Button(None),
       ),
-   ]
+   ]);
+   specs
 }
 
 /// A banner on screen in the stack.
@@ -872,6 +887,7 @@ fn card(banner: &Banner, seq: u32) -> Option<(Node, Option<Node>)> {
    Some((card, bar))
 }
 
+#[cfg(feature = "panel")]
 fn panel_look() -> FloatingPanel {
    FloatingPanel {
       at:            Some((FAR_RIGHT, 0.0)),
@@ -889,7 +905,7 @@ fn panel_look() -> FloatingPanel {
 /// Adds `banner` to the stack, opening its panel first. False when the host
 /// has no floating panels, as on phones.
 fn show_stacked(banner: &Banner, options: &Options) -> bool {
-   if NO_PANEL.get() {
+   if NO_PANEL.get() || !cfg!(feature = "panel") {
       return false;
    }
    let seq = NEXT_SEQ.get();
@@ -906,13 +922,13 @@ fn show_stacked(banner: &Banner, options: &Options) -> bool {
          let Some(root) = node(ROOT, &Component::Column(stack_of(Space::Sm))) else {
             return false;
          };
-         match open_floating_panel("Pings", panel_look(), &root, None) {
+         match open_panel(&root) {
             Ok(panel) => {
                stack.panel = Some(panel);
                stack.root = Some(root);
             },
             Err(err) => {
-               warn(&format!("no banner stack here ({}), using Discord's notifications", err.name()));
+               warn(&format!("no banner stack here ({err}), using Discord's notifications"));
                NO_PANEL.set(true);
                return false;
             },
@@ -937,6 +953,17 @@ fn show_stacked(banner: &Banner, options: &Options) -> bool {
       defer(TICK, 0);
    }
    shown
+}
+
+#[cfg(feature = "panel")]
+fn open_panel(root: &Node) -> Result<Mounted, String> {
+   open_floating_panel("Pings", panel_look(), root, None).map_err(|err| err.name().to_owned())
+}
+
+/// Sunbird 0.8.4 has no floating panels.
+#[cfg(not(feature = "panel"))]
+fn open_panel(_root: &Node) -> Result<Mounted, String> {
+   Err("needs a Sunbird with floating panels".to_owned())
 }
 
 fn stack_of(gap: Space) -> Stack {

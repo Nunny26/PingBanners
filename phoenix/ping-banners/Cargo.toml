@@ -11,3 +11,7 @@ crate-type = [ "cdylib" ]
 
 [dependencies]
 sunbird-sdk = { workspace = true }
+
+[features]
+# The banner stack, for a Sunbird with floating panels (newer than 0.8.4).
+panel = []
