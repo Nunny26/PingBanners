@@ -3,7 +3,9 @@
 A Rust port of PingBanners for **Discord Phoenix**, Discord's native Rust desktop and mobile client. Vencord can't run on Phoenix because there's no JavaScript or webpack to patch. This port is a plugin for [Sunbird](https://github.com/sunbird-tools/sunbird), the Phoenix client mod that fills Vencord's role there. It's written in Rust and compiled to a sandboxed WebAssembly component.
 
 > [!WARNING]
-> This port has **not been run inside Discord yet**. The logic has unit tests, and the glue type-checks against bindings generated from Sunbird's WIT interface. It hasn't been packed with Sunbird's `plugin-pack` or tested in a live client. See [Status](#status).
+> This port has **not been run inside Discord yet**. It builds and packs with Sunbird's own tooling and its logic has unit tests, but it hasn't been tested in a live client. See [Status](#status).
+
+**Prebuilt:** [`out/ping-banners.wasm`](out/ping-banners.wasm) (SHA-256 `4ea32fb86672f335ee854a736aedbadac584b39ec522a068cc9e35f924c56ca4`), packed with Sunbird 0.8.4's `plugin-pack`. Install it from **Settings → Sunbird → Install plugin**.
 
 ## What it does
 
@@ -74,7 +76,8 @@ rustc --edition 2024 --test phoenix/ping-banners/src/logic.rs -o /tmp/logic_test
 
 - Done: a full port of the Vencord plugin's behaviour. 15 unit tests pass for the logic: classification order, mute expiry, markup rendering, previews, sanitizing, URLs and settings clamping.
 - Done: the glue type-checks with no warnings against bindings that `wit-bindgen 0.64` generates from Sunbird's `wit/` (the version `sunbird-sdk` uses). Clippy runs clean of errors with the pedantic and nursery lints.
-- **Not done:** packing with Sunbird's own `#[sunbird_sdk::plugin]` macro, running Sunbird's plugin harness, and testing in a live Phoenix client. Things to check on first run:
+- Done: built and packed with Sunbird 0.8.4's own `#[sunbird_sdk::plugin]` macro and `plugin-pack`. The component imports only the base interfaces plus `gateway` and `stores`.
+- **Not done:** running Sunbird's plugin harness and testing in a live Phoenix client. Things to check on first run:
   - the floating panel sits at the top right;
   - **Jump** opens the message;
   - the mute and role lookups match your real cache.
