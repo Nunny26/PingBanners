@@ -2,6 +2,9 @@
 
 A [Vencord](https://github.com/Vendicated/Vencord) userplugin that pops up notification banners in the top-right corner of Discord when you get pinged or DMed, so you can actually tell which server and channel it came from without looking through your server list.
 
+> [!TIP]
+> **Using Discord Phoenix (the new native Rust client)?** Vencord doesn't run there. A Rust port of PingBanners for the [Sunbird](https://github.com/sunbird-tools/sunbird) client mod lives in [`phoenix/`](phoenix/).
+
 ## Features
 
 - Shows the server icon, server name, `#channel` (or DM / Group DM), author avatar, display name, and a 2-line message preview.
@@ -28,7 +31,7 @@ A [Vencord](https://github.com/Vendicated/Vencord) userplugin that pops up notif
 ### From Source
 1. Clone this repo into `src/userplugins/pingBanners` (or `src/plugins/pingBanners`):
    ```bash
-   git clone [https://github.com/](https://github.com/)<your-username>/PingBanners src/userplugins/pingBanners
+   git clone https://github.com/Nunny26/PingBanners src/userplugins/pingBanners
    ```
 2. Build Vencord (`--dev` isn't required) and reload Discord (`Ctrl+R`):
    ```bash
